@@ -13,12 +13,14 @@ class Authenticator:
     def __init__(self, secrets_dir: str,
                  service_account_fname: str = 'databricks-ingestion-sa.json',
                  oauth_token_fname: str = 'token.pkl',
+                 client_secret_fname: str = 'client_secrets.json',
                  method: Literal['oauth2', 'service_account'] = 'oauth2',
                  IMPERSONATE_USER: str = None):
         
         self.secrets_dir = Path(secrets_dir)
         self.service_account_path = self.secrets_dir / service_account_fname
         self.oauth_token_path = self.secrets_dir / oauth_token_fname
+        self.client_secret_path = self.secrets_dir / client_secret_fname
         self.method = method
         self.IMPERSONATE_USER = IMPERSONATE_USER
 
@@ -46,6 +48,19 @@ class Authenticator:
                 return None
 
         elif self.method == 'oauth2':
+            # Check if token file exists
+            if not self.oauth_token_path.exists():
+                # Token file not found, check for client_secrets file
+                if not self.client_secret_path.exists():
+                    print(f"XXXX> Token file not found at {self.oauth_token_path}")
+                    print(f"XXXX> Client secrets file not found at {self.client_secret_path}")
+                    print(f"XXXX> Please provide client_secret.json file to generate token.")
+                    return None
+                
+                # Client secrets found, generate token
+                print(f"::::> Token file not found. Generating new token using client secrets...")
+                return self.generate_token(str(self.secrets_dir), self.client_secret_path.name, scopes)
+            
             try:
                 with open(self.oauth_token_path, 'rb') as token_file:
                     self.creds = pickle.load(token_file)
@@ -60,12 +75,21 @@ class Authenticator:
                 print(f"::::> Authenticated with OAuth token: {self.oauth_token_path}")
                 return self.creds
 
+            except FileNotFoundError:
+                # This shouldn't happen since we check exists() above, but handle it anyway
+                if not self.client_secret_path.exists():
+                    print(f"XXXX> Token file not found at {self.oauth_token_path}")
+                    print(f"XXXX> Client secrets file not found at {self.client_secret_path}")
+                    print(f"XXXX> Please provide client_secret.json file to generate token.")
+                    return None
+                print(f"::::> Token file not found. Generating new token using client secrets...")
+                return self.generate_token(str(self.secrets_dir), self.client_secret_path.name, scopes)
             except Exception as e:
                 print(f"XXXX> OAuth2 authentication failed: {e}")
                 return None
 
         else:
-            print(f"XXXX> Invalid method '{method}'. Use 'service_account' or 'oauth2'.")
+            print(f"XXXX> Invalid method '{self.method}'. Use 'service_account' or 'oauth2'.")
             return None
 
     def generate_token(self, client_secret_dir: str, client_secret_fname: str = 'client_secret.json', SCOPES: list = []):

@@ -1,18 +1,22 @@
 from datetime import datetime as dt, date, time
 
-from typing import Optional, Annotated, Literal, Union
+from typing import Optional, Annotated, Literal, Union, Any
 from beartype import beartype
 from beartype.vale import Is
 from pathlib import Path
-import json
 import pandas as pd
-import numpy as np
-import pyspark
+import json
 
 from googleapiclient.discovery import build
 
 from ..auth.authenticate import Authenticator
 from ..utils.watermark import _is_rfc3339
+
+try:
+    import pyspark
+    PySparkDataFrame = pyspark.sql.DataFrame
+except ImportError:
+    PySparkDataFrame = None
 
 @beartype
 class GForms():
@@ -114,7 +118,7 @@ class GForms():
 
         return id_to_title
 
-    def extract_form_data(self, form_id: str = None, form_name: str = None, include_fields: Optional[list] = None, format: Literal['long', 'wide'] = "wide", after_watermark: Optional[Annotated[str, Is[_is_rfc3339]]] = None, rtype: Literal['pandas', 'pyspark', 'list'] = 'list') -> Union[list, pd.DataFrame, pyspark.sql.DataFrame]:
+    def extract_form_data(self, form_id: str = None, form_name: str = None, include_fields: Optional[list] = None, format: Literal['long', 'wide'] = "wide", after_watermark: Optional[Annotated[str, Is[_is_rfc3339]]] = None, rtype: Literal['pandas', 'pyspark', 'list'] = 'list') -> Union[list, pd.DataFrame, PySparkDataFrame]:
         """
         Extract form response data in either 'long' or 'wide' format.
 
@@ -203,6 +207,7 @@ class GForms():
         if rtype == 'pandas':
             return pd.DataFrame(rows)
         elif rtype == 'pyspark':
+            import pyspark
             spark = pyspark.sql.SparkSession.builder.getOrCreate()
             return spark.createDataFrame(rows)
         else:

@@ -23,15 +23,15 @@ dependencies = [
   "google-auth>=2.0",
   "google-auth-httplib2>=0.2.0",
   "google-auth-oauthlib>=1.0.0",
+  "pandas>=2.0",
   "beartype>=0.16"
 ]
 
 [project.optional-dependencies]
-pandas = ["pandas>=2.0"]
 gcs = ["google-cloud-storage>=2.10"]
 spark = ["pyspark>=3.3"]
 delta = ["delta-spark>=3.0"]
-databricks = ["pandas>=2.0", "pyspark>=3.3", "delta-spark>=3.0"]
+databricks = ["pyspark>=3.3", "delta-spark>=3.0"]
 
 [project.urls]
 Homepage = "https://github.com/rushanksheta/googleforms_etl"
