@@ -97,12 +97,13 @@ class Authenticator:
         if not secrets_dir: secrets_dir = self.secrets_dir
         if not client_secret_fname: client_secret_fname = self.client_secret_fname
 
+        client_secret_fpath = secrets_dir / client_secret_fname
         # oauth_token_fpath = secrets_dir / client_secret_fname
 
         scopes = self.default_scopes if not SCOPES else SCOPES
 
         flow = InstalledAppFlow.from_client_secrets_file(
-            str(secrets_dir),
+            str(client_secret_fpath),
             scopes=scopes
         )
         self.creds = flow.run_local_server(port=8080, prompt='consent', access_type='offline')
