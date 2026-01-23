@@ -30,9 +30,22 @@ class Authenticator:
             "https://www.googleapis.com/auth/forms.responses.readonly"
         ]
         self.creds = None
+        
+        # Print important initialization parameters
+        print(f"::::> Authenticator initialized with:")
+        print(f"     - secrets_dir: {self.secrets_dir}")
+        print(f"     - method: {self.method}")
+        print(f"     - service_account_path: {self.service_account_path}")
+        print(f"     - oauth_token_path: {self.oauth_token_path}")
+        print(f"     - client_secret_path: {self.client_secret_path}")
+        if self.IMPERSONATE_USER:
+            print(f"     - IMPERSONATE_USER: {self.IMPERSONATE_USER}")
+        print(f"     - default_scopes: {self.default_scopes}")
 
     def authenticate(self, SCOPES: list = []):
         scopes = self.default_scopes if not SCOPES else SCOPES
+        print(f"::::> Authenticating with method: {self.method}")
+        print(f"     - scopes: {scopes}")
 
         if self.method == 'service_account':
             if not self.IMPERSONATE_USER: 
@@ -101,6 +114,9 @@ class Authenticator:
         # oauth_token_fpath = secrets_dir / client_secret_fname
 
         scopes = self.default_scopes if not SCOPES else SCOPES
+        print(f"::::> Generating token with:")
+        print(f"     - client_secret_path: {client_secret_fpath}")
+        print(f"     - scopes: {scopes}")
 
         flow = InstalledAppFlow.from_client_secrets_file(
             str(client_secret_fpath),

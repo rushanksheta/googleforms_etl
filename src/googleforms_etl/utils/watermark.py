@@ -60,7 +60,7 @@ if _spark_types:
 else:
     SparkSessionType = Any
     _has_spark = False
-    print("::::: Warning: pyspark is not installed. DeltaWatermarkStore requires SparkSession and will not be available, Install it with: pip install googleforms_etl[spark]")
+    print("----> Warning: pyspark is not installed. DeltaWatermarkStore requires SparkSession and will not be available, Install it with: pip install googleforms_etl[spark]")
 
 def _parse_rfc3339(ts: RFC3339ZStr) -> datetime:
     # Accept...Z or +00:00
