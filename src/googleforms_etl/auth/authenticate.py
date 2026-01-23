@@ -18,6 +18,7 @@ class Authenticator:
                  IMPERSONATE_USER: str = None):
         
         self.secrets_dir = Path(secrets_dir)
+        self.client_secret_fname = client_secret_fname
         self.service_account_path = self.secrets_dir / service_account_fname
         self.oauth_token_path = self.secrets_dir / oauth_token_fname
         self.client_secret_path = self.secrets_dir / client_secret_fname
@@ -92,12 +93,16 @@ class Authenticator:
             print(f"XXXX> Invalid method '{self.method}'. Use 'service_account' or 'oauth2'.")
             return None
 
-    def generate_token(self, client_secret_dir: str, client_secret_fname: str = 'client_secret.json', SCOPES: list = []):
-        client_secret_path = Path(client_secret_dir) / client_secret_fname
+    def generate_token(self, secrets_dir: str = None, client_secret_fname: str = None, SCOPES: list = []):
+        if not secrets_dir: secrets_dir = self.secrets_dir
+        if not client_secret_fname: client_secret_fname = self.client_secret_fname
+
+        # oauth_token_fpath = secrets_dir / client_secret_fname
+
         scopes = self.default_scopes if not SCOPES else SCOPES
 
         flow = InstalledAppFlow.from_client_secrets_file(
-            str(client_secret_path),
+            str(secrets_dir),
             scopes=scopes
         )
         self.creds = flow.run_local_server(port=8080, prompt='consent', access_type='offline')
