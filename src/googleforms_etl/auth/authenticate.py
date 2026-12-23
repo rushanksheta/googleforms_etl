@@ -15,8 +15,16 @@ class Authenticator:
                  oauth_token_fname: str = 'token.pkl',
                  client_secret_fname: str = 'client_secrets.json',
                  method: Literal['oauth2', 'service_account'] = 'oauth2',
-                 IMPERSONATE_USER: str = None):
+                 IMPERSONATE_USER: str = None,
+                 scopes: list = None):
         
+        if not scopes: self.default_scopes = [
+            # "https://www.googleapis.com/auth/drive",  # full access
+            "https://www.googleapis.com/auth/forms.responses.readonly"
+        ]
+
+        else: self.default_scopes = scopes
+
         self.secrets_dir = Path(secrets_dir)
         self.client_secret_fname = client_secret_fname
         self.service_account_path = self.secrets_dir / service_account_fname
@@ -25,10 +33,6 @@ class Authenticator:
         self.method = method
         self.IMPERSONATE_USER = IMPERSONATE_USER
 
-        self.default_scopes = [
-            "https://www.googleapis.com/auth/drive",  # full access
-            "https://www.googleapis.com/auth/forms.responses.readonly"
-        ]
         self.creds = None
         
         # Print important initialization parameters
