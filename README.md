@@ -1,4 +1,4 @@
-# google_api_wrapper
+# googleforms_etl
 
 A lightweight, scalable Python wrapper for private **Google Forms and Google Drive APIs**, designed for **ETL pipelines, data workflows, and automation** in data engineering and analytics environments.
 
@@ -16,14 +16,14 @@ A lightweight, scalable Python wrapper for private **Google Forms and Google Dri
 ## Installation
 
 ```bash
-pip install git+https://github.com/rushanksheta/google_api_wrapper.git
+pip install googleforms_etl
 ```
 
 ## Usage
 
 ### 0. Imports
 ```python
-from google_api_wrapper import GForms, GDrive, Authenticator
+from googleforms_etl import GForms, GDrive, Authenticator
 ```
 
 ### 1. Create Object of class Autenticator(Service Account or Oauth2)
